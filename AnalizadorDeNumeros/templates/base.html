@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Analizador de Números</title>
+    <style>
+        /* Cambiamos el fondo a un degradado suave para que se note mucho mejor la transparencia */
+        body {
+            background: linear-gradient(135deg, #fdfbf7 0%, #f5f0db 100%);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            padding: 40px;
+            color: #222;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: #d84b00; /* Un tono naranja quemado elegante */
+        }
+
+        .formulario {
+            margin-bottom: 40px;
+            font-size: 1.1em;
+            background: rgba(255, 255, 255, 0.5);
+            padding: 20px;
+            border-radius: 10px;
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        input[type="text"] {
+            padding: 12px;
+            width: 350px;
+            border: 2px solid #ff7b33;
+            border-radius: 6px;
+            font-size: 16px;
+            margin-top: 10px;
+            background-color: #fff;
+        }
+
+        button {
+            padding: 12px 25px;
+            background-color: #ff7b33;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease; /* Transición suave al pasar el mouse */
+        }
+
+        button:hover {
+            background-color: #e66219;
+            transform: translateY(-2px); /* Pequeño salto hacia arriba al flotar */
+        }
+
+        /* === CONTENEDOR GRID === */
+        .resultados-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 25px;
+            max-width: 950px;
+            margin-top: 20px;
+        }
+
+        /* === EFECTO DE TRANSPARENCIA Y VOLUMEN EN LAS CAJAS === */
+        .caja {
+            /* 1. Fondo blanco semi-transparente (80% de opacidad) */
+            background-color: rgba(255, 255, 255, 0.75); 
+            
+            /* 2. Efecto difuminado estilo vidrio esmerilado */
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            
+            /* 3. Borde estético naranja */
+            border: 4px solid #ff7b33; 
+            border-radius: 12px; /* Esquinas ligeramente redondeadas para mayor elegancia */
+            padding: 25px;
+            
+            /* 4. Sombra avanzada para dar volumen (Efecto 3D de elevación) */
+            box-shadow: 0 15px 35px rgba(230, 98, 25, 0.12), 0 5px 15px rgba(0, 0, 0, 0.06);
+            
+            transition: transform 0.3s ease;
+        }
+
+        /* Efecto interactivo: la caja se eleva un poquito cuando pasas el mouse por encima */
+        .caja:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(230, 98, 25, 0.18), 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Títulos Serif del boceto */
+        .caja h3 {
+            margin-top: 0;
+            font-size: 1.8em;
+            font-family: Georgia, serif;
+            color: #111;
+            border-bottom: 2px solid rgba(255, 123, 51, 0.3);
+            padding-bottom: 10px;
+        }
+
+        .caja-1 { grid-column: 1; grid-row: 1; }
+        .caja-2 { grid-column: 2; grid-row: 1 / span 2; }
+        .caja-3 { grid-column: 1; grid-row: 2; }
+
+        .caja ul { list-style-type: none; padding-left: 0; }
+        .caja li {
+            margin-bottom: 15px;
+            font-size: 1.15em;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <h1>Analizador de números</h1>
+    
+    <div class="formulario">
+        <form method="POST">
+            {% csrf_token %} 
+            <label for="numeros">Ingresa los números separados por coma:</label><br>
+            <input type="text" id="numeros" name="numeros" placeholder="Ej: 5, 12, 8, 20" required>
+            <button type="submit">Analizar</button>
+        </form>
+    </div>
+
+    {% if error %}
+        <p style="color: red; font-size: 1.2em; background: rgba(255,0,0,0.1); padding: 10px; border-radius: 5px; display: inline-block;"><b>{{ error }}</b></p>
+    {% endif %}
+
+    {% if numeros_ingresados %}
+        <p style="font-size: 1.3em; margin-bottom: 20px;"><b>Lista evaluada con éxito:</b> {{ numeros_ingresados }}</p>
+
+        <div class="resultados-grid">
+            
+            <div class="caja caja-1">
+                <h3>1. Matemáticas basicas</h3>
+                <ul>
+                    <li><b>Suma total:</b> {{ suma_total }}</li>
+                    <li><b>Promedio:</b> {{ promedio }}</li>
+                    <li><b>Número Mayor:</b> {{ numero_mayor }}</li>
+                    <li><b>Número Menor:</b> {{ numero_menor }}</li>
+                </ul>
+            </div>
+
+            <div class="caja caja-2">
+                <h3>2. Procesamiento con Funciones de Orden Superior (HOFs)</h3>
+                <ul>
+                    <li><b>Lista de pares:</b><br><span style="color: #ff7b33; font-weight: bold;">{{ pares }}</span></li>
+                    <li><b>Lista de impares:</b><br><span style="color: #ff7b33; font-weight: bold;">{{ impares }}</span></li>
+                    <li><b>Elevados al cuadrado:</b><br><span style="color: #ff7b33; font-weight: bold;">{{ cuadrados }}</span></li>
+                </ul>
+            </div>
+
+            <div class="caja caja-3">
+                <h3>3. Filtro Especial: Números superiores al promedio</h3>
+                <ul>
+                    {% for mensaje in mensajes_destacados %}
+                        <li style="color: #1b5e20; background: rgba(76, 175, 80, 0.15); padding: 8px; border-radius: 5px; margin-bottom: 8px;">
+                            <b>{{ mensaje }}</b>
+                        </li>
+                    {% empty %}
+                        <li>Ningún número superó el promedio.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+        </div>
+    {% endif %}
+
+</body>
+</html>
